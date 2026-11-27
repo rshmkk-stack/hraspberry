@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KU Recycle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+  :root{
+    --navy:#0a1a8c; --blue:#0b63ea; --blue-d:#0952c4; --green:#12b76a; --green-d:#0e9a58;
+    --mint:#e7f6ee; --mint2:#d6f0e3; --bg:#f3f9fc; --card:#fff; --line:#dbe4ee; --muted:#5b6b8a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--navy);display:flex;align-items:center;justify-content:center;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  #app{width:100%;max-width:460px;height:min(860px,100%);min-height:640px;background:var(--card);border-radius:32px;box-shadow:0 20px 60px rgba(10,26,140,.14),0 0 0 1px var(--line);display:flex;flex-direction:column;overflow:hidden;position:relative}
+  @media(max-width:520px){#app{border-radius:24px;min-height:600px}}
+  .screen{flex:1;display:flex;flex-direction:column;padding:26px 24px 12px;overflow-y:auto}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.3px}
+  h2{font-size:20px;font-weight:800}
+  .muted{color:var(--muted);font-size:14px}
+  .center{text-align:center}
+  .btn{width:100%;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;transition:.15s;font-family:inherit}
+  .btn:hover{background:var(--blue-d)}
+  .btn:disabled{background:#b9c8e6;cursor:not-allowed}
+  .btn.green{background:var(--green)}.btn.green:hover{background:var(--green-d)}
+  .link{background:none;border:0;color:var(--green-d);font-weight:600;cursor:pointer;font-size:14px;text-decoration:underline;font-family:inherit}
+  .field{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;margin-bottom:14px;background:#fff}
+  .field:focus-within{border-color:var(--blue)}
+  .field svg{flex:none;color:var(--navy)}
+  .field input{flex:1;border:0;outline:0;padding:15px 0;font-size:15px;color:var(--navy);background:transparent;font-family:inherit}
+  .field input::placeholder{color:#7d8bab}
+  .err{color:#c0262d;font-size:13px;margin:-4px 0 12px;min-height:16px}
+  .logo{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:6px;font-weight:700;font-size:15px}
+  .hero{display:flex;justify-content:center;margin:18px 0 6px}
+  .stats{display:flex;background:var(--mint);border-radius:12px;padding:12px 0;margin:16px 0 14px}
+  .stats>div{flex:1;text-align:center}
+  .stats>div+div{border-left:1.5px solid var(--mint2);display:flex;align-items:center;justify-content:center;gap:10px}
+  .stats b{font-size:28px;display:block;line-height:1}
+  .stats small{font-size:12px;color:var(--muted)}
+  .stats .flame{color:var(--green)}
+  .stats .flame.off{color:#9fb1c6}
+  .card{border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  .gauge{position:relative;width:240px;height:210px;margin:6px auto 0}
+  .gauge svg.arc{position:absolute;inset:0}
+  .gauge .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:6px}
+  .gauge .in .big{font-size:30px;font-weight:800}
+  .gauge .in .cur{color:var(--green);font-weight:700;font-size:20px;margin-top:6px}
+  .tiers{display:flex;justify-content:space-around;margin:4px 0 4px;font-size:12px;font-weight:700}
+  .tiers div{display:flex;flex-direction:column;align-items:center;gap:3px;color:#8a97b3}
+  .tiers div.done{color:var(--green)}
+  .nav{display:flex;border-top:1.5px solid var(--line);padding:10px 0 12px;background:#fff}
+  .nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit}
+  .nav button.on{color:var(--green)}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .avatar{width:42px;height:42px;border-radius:50%;background:#dbe8fb;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#e0a800}
+  .dot.ok{background:var(--green)}
+  .success{align-items:center;justify-content:center;text-align:center}
+  .check{width:130px;height:130px;border-radius:50%;background:var(--mint);display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+  .pts-big{font-size:42px;font-weight:800;color:var(--green);margin:6px 0 4px}
+  .streakbox{background:var(--mint);border-radius:12px;padding:14px;width:100%;margin:26px 0 18px;display:flex;align-items:center;gap:14px;text-align:left}
+  .step{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1.5px solid #eef2f7;font-weight:700;font-size:16px}
+  .step .n{width:40px;height:40px;border-radius:50%;background:var(--mint);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none}
+  .row{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1.5px solid #eef2f7;font-size:15px}
+  .row span:first-child{color:var(--muted)}
+  .plus{color:var(--green);font-weight:700}.minus{color:#c0262d;font-weight:700}
+  .tabs{display:flex;background:var(--mint);border-radius:12px;padding:4px;margin-bottom:18px}
+  .tabs button{flex:1;border:0;background:none;padding:11px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer;font-family:inherit}
+  .tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(10,26,140,.12)}
+  .note{background:var(--mint);border-radius:12px;padding:14px;font-size:14px;margin:14px 0;line-height:1.45}
+  .sim{margin-top:8px;font-size:12px;text-align:center;color:var(--muted)}
+
+  button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .check.bad{background:#fdeceb}
+  .pts-big.bad{color:#c0262d}
+  .toast{position:absolute;left:20px;right:20px;bottom:84px;background:var(--navy);color:#fff;padding:13px 16px;border-radius:12px;font-size:14px;font-weight:600;text-align:center;box-shadow:0 8px 24px rgba(10,26,140,.25)}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div id="app"></div>
+
+<script>
+/* ===================== CONFIG (edit these) ===================== */
+const CONFIG = {
+  BAUD: 9600,             // must match Serial.begin(...) in the Arduino sketch
+  POINTS_PER_RECYCLE: 5,
+  ROUND_POINTS: 250,
+  GOAL_POINTS: 1000,      // = 1 community service hour
+  STREAK_ACTIVE_DAYS: 3,  // flame turns green at this many days in a row
+  DEMO_BUTTON: true       // shows "Simulate" links for testing without the bin. Set to false for real use.
+};
+
+/* ===================== Storage ===================== */
+const LS = { users:"ku_users", session:"ku_session" };
+const mem={}; const store={get(k){try{return localStorage.getItem(k)}catch(_){return mem[k]??null}},set(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(_){}},del(k){delete mem[k];try{localStorage.removeItem(k)}catch(_){}}};
+const getUsers = () => { try{ return JSON.parse(store.get(LS.users) || "{}"); }catch(_){ return {}; } };
+const saveUsers = u => store.set(LS.users, JSON.stringify(u));
+const getSession = () => store.get(LS.session);
+let state = { route:"home", tab:"signin", err:"", usb:false, lastGain:0, toast:"" };
+
+function me(){ const e=getSession(); return e ? getUsers()[e] : null; }
+function saveMe(u){ const all=getUsers(); all[u.email]=u; saveUsers(all); }
+async function sha(t){ const b=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dayKey = d => { d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+
+function streakOf(u){
+  const set=new Set(u.days||[]); let d=new Date(); let n=0;
+  if(!set.has(dayKey(d))) d.setDate(d.getDate()-1);
+  while(set.has(dayKey(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+
+/* ===================== Icons ===================== */
+const I = {
+  mail:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  lock:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  user:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  home:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>',
+  gift:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2-4-6-4-6-1.5S10 8 12 8Zm0 0c2-4 6-4 6-1.5S14 8 12 8Z"/></svg>',
+  giftS:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2-4-6-4-6-1.5S10 8 12 8Zm0 0c2-4 6-4 6-1.5S14 8 12 8Z"/></svg>',
+  flame:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9Z"/></svg>',
+  can:'<svg width="130" height="130" viewBox="0 0 130 130" fill="none"><circle cx="58" cy="62" r="46" fill="#e7f6ee"/><g transform="rotate(14 58 62)" stroke="#0a1a8c" stroke-width="2.4" stroke-linejoin="round"><rect x="42" y="22" width="32" height="84" rx="8" fill="#fff"/><ellipse cx="58" cy="26" rx="14" ry="4" fill="#fff"/><path d="M42 40h32M42 88h32"/></g><g transform="translate(86 62)" fill="#12b76a"><path d="m10 2 6 10h-4l-3-5-3 2-2-4Z"/><path d="m22 20-6 10-2-6 3-2-2-3Z" opacity=".9"/><path d="m2 22 12 0-2 5h-6l-2 4-4-6Z" opacity=".8"/></g></svg>',
+  recycle:'<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#12b76a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4l2-4M7 19l-2-3.5M9 5l3-3 3 3M12 2l-1 5M17 13l3 6h-7M20 19l-3-5"/><path d="m5 12 3-6 3 1M17 7l2 4-3 1" opacity=".0"/></svg>',
+  bigcheck:'<svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#12b76a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  logout:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>'
+};
+const leaf = '<path d="M0 0c10 2 16 10 14 22C4 20-2 12 0 0Z" fill="#c7e7cf" stroke="#7fc592" stroke-width="1"/>';
+
+/* ===================== Views ===================== */
+function authView(){
+  const isNew = state.tab==="signup";
+  return `<div class="screen">
+    <div class="logo">${I.recycle}<span>KU Recycle</span></div>
+    <div class="hero">${I.can}</div>
+    <h1 class="center">${isNew?"Create account":"Welcome"}</h1>
+    <p class="muted center" style="margin:4px 0 20px">${isNew?"Join and start earning points":"Sign in to start recycling"}</p>
+    <div class="tabs"><button class="${!isNew?"on":""}" onclick="setTab('signin')">Sign in</button><button class="${isNew?"on":""}" onclick="setTab('signup')">Create account</button></div>
+    <form onsubmit="return submitAuth(event)">
+      ${isNew?`<div class="field">${I.user}<input id="nick" placeholder="Nickname" maxlength="20" autocomplete="nickname"></div>`:""}
+      <div class="field">${I.mail}<input id="email" type="email" placeholder="Email" autocomplete="email"></div>
+      <div class="field">${I.lock}<input id="pw" type="password" placeholder="Password" autocomplete="${isNew?"new-password":"current-password"}"></div>
+      <div class="err">${esc(state.err)}</div>
+      <button class="btn" type="submit">${isNew?"Create account":"Sign in"}</button>
+    </form>
+  </div>`;
+}
+
+function gauge(pts){
+  const R=CONFIG.ROUND_POINTS, full=pts>=CONFIG.GOAL_POINTS;
+  const inRound = full ? R : pts % R;
+  const frac = inRound/R, L=377;
+  const next = full ? CONFIG.GOAL_POINTS : (Math.floor(pts/R)+1)*R;
+  return `<div class="gauge">
+    <svg class="arc" viewBox="0 0 240 210"><g transform="translate(120 112)">
+      <circle r="80" fill="none" stroke="#dbe8fb" stroke-width="14" stroke-linecap="round" stroke-dasharray="${L} 503" transform="rotate(135)"/>
+      <circle r="80" fill="none" stroke="#12b76a" stroke-width="14" stroke-linecap="round" stroke-dasharray="${Math.max(frac*L,0.01)} 503" transform="rotate(135)"/>
+    </g>
+    <g transform="translate(18 100) rotate(-20)">${leaf}</g><g transform="translate(212 70) rotate(60)">${leaf}</g></svg>
+    <div class="in"><span class="muted" style="color:var(--navy);font-weight:600;font-size:13px">${full?"Goal reached!":"Next reward"}</span>
+    <span class="big">${next} pts</span><span style="color:var(--blue)">${I.giftS}</span>
+    <span class="cur">${inRound} / ${R}</span></div></div>`;
+}
+function tiers(pts){
+  return `<div class="tiers">${[250,500,750,1000].map(t=>`<div class="${pts>=t?"done":""}">${I.giftS}<span>${t}</span></div>`).join("")}</div>`;
+}
+
+function homeView(u){
+  const s=streakOf(u), on=s>=CONFIG.STREAK_ACTIVE_DAYS, full=u.points>=CONFIG.GOAL_POINTS;
+  return `<div class="screen">
+    <div class="top"><div><h1>Hello, ${esc(u.nick)}</h1>
+      ${state.usb
+        ? `<div class="muted" style="margin-top:2px"><span class="dot ok"></span>Bin connected</div>`
+        : `<button class="link" style="margin-top:2px;color:var(--muted);text-decoration:none;display:flex;align-items:center" onclick="connectUsb()"><span class="dot"></span>Bin not connected</button>`}</div>
+      <div class="avatar">${esc(u.nick.slice(0,2).toUpperCase())}</div></div>
+    <div class="stats">
+      <div><b>${s}</b><small>Day streak${on?" 🔥":""}</small></div>
+      <div><div><b>${u.points}</b><small>Points</small></div></div>
+    </div>
+    ${!on?`<p class="muted" style="margin:-4px 0 10px;font-size:12.5px">Recycle ${CONFIG.STREAK_ACTIVE_DAYS} days in a row to light your streak.</p>`:""}
+    ${state.usb?`<div class="note" style="margin:0 0 14px;text-align:center"><b>Bin is ready.</b> Drop your metal can now.</div>`:""}
+    <div class="card"><div style="font-weight:700;font-size:15px">Your progress</div>
+      ${gauge(u.points)}${tiers(u.points)}</div>
+    <button class="btn" onclick="go('rewards')">${full?"Redeem 1 community service hour":"Redeem points"}</button>
+    ${CONFIG.DEMO_BUTTON?`<div class="sim"><button class="link" style="color:var(--muted);font-size:12px" onclick="simulate()">Simulate a bin recycle (testing)</button> · <button class="link" style="color:var(--muted);font-size:12px" onclick="simulateBad()">Simulate non-metal</button></div>`:""}
+    <p style="text-align:center;margin-top:10px"><button class="link" onclick="go('guide')">How it works</button></p>
+  </div>`;
+}
+
+function rewardsView(u){
+  const ok=u.points>=CONFIG.GOAL_POINTS, need=Math.max(CONFIG.GOAL_POINTS-u.points,0);
+  const times=Math.ceil(need/CONFIG.POINTS_PER_RECYCLE);
+  return `<div class="screen">
+    <h1>Rewards</h1>
+    <div class="stats" style="margin-top:16px"><div><b>${u.points}</b><small>Points</small></div><div><div><b>${u.csh||0}</b><small>Hours earned</small></div></div></div>
+    <div class="card" style="text-align:center">
+      <div style="color:var(--blue);display:flex;justify-content:center;margin-bottom:6px">${I.gift}</div>
+      <h2>1 Community Service Hour</h2>
+      <p class="muted" style="margin:4px 0 10px">${CONFIG.GOAL_POINTS} points</p>
+      ${tiers(u.points)}
+      <div style="height:12px;background:#dbe8fb;border-radius:8px;overflow:hidden;margin:10px 0 6px"><div style="height:100%;width:${Math.min(u.points/CONFIG.GOAL_POINTS*100,100)}%;background:var(--green);border-radius:8px"></div></div>
+      <div class="muted">${Math.min(u.points,CONFIG.GOAL_POINTS)} / ${CONFIG.GOAL_POINTS}</div>
+    </div>
+    ${ok
+      ? `<div class="note">🎉 You've reached ${CONFIG.GOAL_POINTS} points! Convert them into 1 community service hour.</div>
+         <button class="btn green" onclick="redeem()">Convert to 1 CSH</button>`
+      : `<div class="note"><b>Keep going!</b> You need <b>${need} more points</b> to reach ${CONFIG.GOAL_POINTS} — that's about ${times} more correct metal recycles.</div>
+         <button class="btn" disabled>Convert to 1 CSH</button>`}
+  </div>`;
+}
+
+function profileView(u){
+  const h=(u.history||[]).slice(0,8);
+  return `<div class="screen">
+    <h1>Profile</h1>
+    <div style="display:flex;align-items:center;gap:14px;margin:16px 0 8px"><div class="avatar" style="width:54px;height:54px;font-size:17px">${esc(u.nick.slice(0,2).toUpperCase())}</div>
+      <div><div style="font-weight:800;font-size:18px">${esc(u.nick)}</div><div class="muted">${esc(u.email)}</div></div></div>
+    <div class="row"><span>Total recycles</span><span>${(u.history||[]).filter(x=>x.type==="recycle").length}</span></div>
+    <div class="row"><span>Community service hours</span><span>${u.csh||0}</span></div>
+    <h2 style="margin:20px 0 4px">History</h2>
+    ${h.length?h.map(x=>`<div class="row"><span>${x.type==="recycle"?"♻️ Recycled":x.type==="incorrect"?"❌ Not metal":"🎁 Redeemed"} · ${new Date(x.ts).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</span><span class="${x.pts>0?"plus":"minus"}">${x.pts>0?"+":""}${x.pts}</span></div>`).join(""):'<p class="muted" style="padding:12px 4px">No activity yet. Recycle a metal can to get started!</p>'}
+    <button class="btn" style="margin-top:20px;background:#fff;color:var(--navy);border:1.5px solid var(--line);display:flex;gap:8px;align-items:center;justify-content:center" onclick="logout()">${I.logout} Sign out</button>
+  </div>`;
+}
+
+function successView(u){
+  const s=streakOf(u);
+  const dots=Array.from({length:5},(_,i)=>`<span style="width:9px;height:9px;border-radius:50%;background:${i<Math.min(s,5)?"var(--green)":"#c9d8cf"};display:inline-block;margin-right:8px"></span>`).join("");
+  return `<div class="screen success">
+    <div class="check">${I.bigcheck}</div>
+    <h1>Well done!</h1><div class="pts-big">+${state.lastGain||CONFIG.POINTS_PER_RECYCLE} points</div>
+    <p class="muted">Recycling complete</p>
+    <div class="streakbox"><span style="color:var(--green)">${I.flame}</span><div><b>${s}-day streak</b><div style="margin-top:6px">${dots}</div></div></div>
+    <button class="btn" onclick="go('home')">Back home</button>
+  </div>`;
+}
+
+function incorrectView(){
+  return `<div class="screen success">
+    <div class="check bad"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#c0262d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+    <h1>Oops!</h1><div class="pts-big bad">Not metal</div>
+    <p class="muted">Incorrect recycling detected. No points added.</p>
+    <div class="note" style="width:100%;margin:26px 0 18px;text-align:left">Only <b>metal cans</b> count. Take your item out and try again with a metal can.</div>
+    <button class="btn" onclick="go('home')">Back home</button>
+  </div>`;
+}
+
+function guideView(){
+  return `<div class="screen">
+    <h1 style="margin-bottom:8px">How it works</h1>
+    <div class="step"><span class="n">1</span>Drop your metal can in the bin</div>
+    <div class="step"><span class="n">2</span>Collect ${CONFIG.POINTS_PER_RECYCLE} points each time</div>
+    <div class="note" style="display:flex;gap:18px;justify-content:center;font-weight:600;font-size:13px"><span><span class="dot"></span>Processing</span><span>→</span><span><span class="dot ok"></span>Complete</span></div>
+    <div class="note">Reach <b>${CONFIG.GOAL_POINTS} points</b> to earn <b>1 community service hour</b>. Recycle ${CONFIG.STREAK_ACTIVE_DAYS}+ days in a row to build a streak!</div>
+    <div style="flex:1"></div>
+    <button class="btn" onclick="gotIt()">Got it</button>
+  </div>`;
+}
+
+function navView(){
+  const t=(r,ic,l)=>`<button class="${state.route===r?"on":""}" onclick="go('${r}')">${ic}${l}</button>`;
+  return `<div class="nav">${t("home",I.home,"Home")}${t("rewards",I.gift,"Rewards")}${t("profile",I.user,"Profile")}</div>`;
+}
+
+/* ===================== Render & actions ===================== */
+function render(){
+  const app=document.getElementById("app"), u=me();
+  if(!u){ app.innerHTML=authView(); return; }
+  let html="", nav=true;
+  switch(state.route){
+    case "rewards": html=rewardsView(u); break;
+    case "profile": html=profileView(u); break;
+    case "success": html=successView(u); nav=false; break;
+    case "incorrect": html=incorrectView(); nav=false; break;
+    case "guide":   html=guideView(); nav=false; break;
+    default: html=homeView(u);
+  }
+  app.innerHTML=html+(nav?navView():"")+(state.toast?`<div class="toast" role="status">${esc(state.toast)}</div>`:"");
+}
+function toast(m){ state.toast=m; render(); clearTimeout(window._tt); window._tt=setTimeout(()=>{ state.toast=""; render(); },3000); }
+function go(r){ state.route=r; render(); }
+function setTab(t){ state.tab=t; state.err=""; render(); }
+function gotIt(){ const u=me(); u.seenGuide=true; saveMe(u); go("home"); }
+
+async function submitAuth(e){
+  e.preventDefault();
+  const email=document.getElementById("email").value.trim().toLowerCase();
+  const pw=document.getElementById("pw").value;
+  const all=getUsers();
+  if(state.tab==="signup"){
+    const nick=document.getElementById("nick").value.trim();
+    if(!nick||!email||!pw){ state.err="Please fill in all fields."; return render(), false; }
+    if(!/^\S+@\S+\.\S+$/.test(email)){ state.err="Enter a valid email."; return render(), false; }
+    if(pw.length<6){ state.err="Password must be at least 6 characters."; return render(), false; }
+    if(all[email]){ state.err="An account with this email already exists."; return render(), false; }
+    all[email]={email,nick,hash:await sha(pw),points:0,csh:0,history:[],days:[],lastEventId:0,seenGuide:false};
+    saveUsers(all);
+  } else {
+    if(!all[email]||all[email].hash!==await sha(pw)){ state.err="Incorrect email or password."; return render(), false; }
+  }
+  store.set(LS.session,email);   // stays signed in on this Mac
+  state.err=""; state.route=me().seenGuide?"home":"guide";
+  render(); connectUsb("signin");
+  return false;
+}
+function logout(){ store.del(LS.session); state={...state,route:"home",tab:"signin",err:""}; render(); }
+
+function addRecycle(eventId){
+  const u=me(); if(!u) return;
+  u.points+=CONFIG.POINTS_PER_RECYCLE;
+  const t=dayKey(); if(!u.days.includes(t)) u.days.push(t);
+  u.history.unshift({type:"recycle",pts:CONFIG.POINTS_PER_RECYCLE,ts:Date.now(),id:eventId});
+  if(eventId!=null && typeof eventId==="number") u.lastEventId=Math.max(u.lastEventId||0,eventId);
+  saveMe(u); state.lastGain=CONFIG.POINTS_PER_RECYCLE; state.route="success"; render();
+}
+function addIncorrect(eventId){
+  const u=me(); if(!u) return;
+  u.history.unshift({type:"incorrect",pts:0,ts:Date.now(),id:eventId});
+  saveMe(u);
+}
+function redeem(){
+  const u=me(); if(!u||u.points<CONFIG.GOAL_POINTS) return;
+  u.points-=CONFIG.GOAL_POINTS; u.csh=(u.csh||0)+1;
+  u.history.unshift({type:"redeem",pts:-CONFIG.GOAL_POINTS,ts:Date.now()});
+  saveMe(u); go("rewards"); toast("1 community service hour added to your profile.");
+}
+function simulate(){ addRecycle("sim-"+Date.now()); }
+function simulateBad(){ addIncorrect("sim-"+Date.now()); state.route="incorrect"; render(); }
+
+/* ===================== Arduino over USB (Web Serial, Chrome / Edge) ===================== */
+// The Arduino prints one line per item: METAL or NOT_METAL.
+// mode: (none) = user tapped "Bin not connected" | true = quiet, reuse a port Chrome already allowed | "signin" = right after the sign-in click
+async function connectUsb(mode){
+  if(state.usb) return;
+  if(!("serial" in navigator)){ if(!mode) toast("Open this page in Google Chrome to connect the bin."); return; }
+  try{
+    let port;
+    if(mode){ const ports=await navigator.serial.getPorts(); port=ports[0]; }
+    if(!port){ if(mode===true) return; port=await navigator.serial.requestPort(); }
+    await port.open({baudRate:CONFIG.BAUD});
+    state.usb=true; render(); if(!mode) toast("Bin connected. Drop your metal can now.");
+    readBin(port);
+  }catch(_){ if(!mode) toast("Couldn't open the bin. Check the USB cable and try again."); }
+}
+async function readBin(port){
+  const dec=new TextDecoderStream();
+  port.readable.pipeTo(dec.writable).catch(()=>{});
+  const reader=dec.readable.getReader(); let buf="";
+  try{
+    for(;;){
+      const {value,done}=await reader.read(); if(done) break;
+      buf+=value; let i;
+      while((i=buf.indexOf("\n"))>=0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(line) handleBin(line); }
+    }
+  }catch(_){}
+  state.usb=false; render();
+}
+function handleBin(line){
+  if(!me()) return;
+  const t=line.toUpperCase();
+  if(t==="METAL") addRecycle("usb-"+Date.now());
+  else if(t==="NOT_METAL"){ addIncorrect("usb-"+Date.now()); state.route="incorrect"; render(); }
+}
+if("serial" in navigator) navigator.serial.addEventListener("disconnect",()=>{ state.usb=false; render(); });
+
+/* ===================== Boot ===================== */
+render();
+if(me()){ if(!me().seenGuide){ state.route="guide"; render(); } connectUsb(true); }
+</script>
+</html>
